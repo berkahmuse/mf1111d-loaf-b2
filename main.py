@@ -195,6 +195,7 @@ def draw_background(img):
         d.rectangle(box(x0 - 8, 246, x1 + 8, 256), fill=(122, 79, 48))
         # little plant pot under one end
         px = x0 + 30 if flip > 0 else x1 - 78
+        d.rounded_rectangle(box(px - 14, 382, px + 62, 396), radius=6 * S, fill=(150, 98, 58))
         d.polygon([P(px, 336), P(px + 48, 336), P(px + 40, 382), P(px + 8, 382)],
                   fill=(196, 110, 78))
         for ang in (-50, -25, 0, 25, 50):
@@ -210,7 +211,7 @@ def draw_background(img):
     for x in range(40, 1024, 128):
         d.line([P(x, 836), P(x - 26, 1024)], fill=(128, 82, 46), width=4 * S)
     # hanging lamps
-    for lx in (128, 896):
+    for lx in (66, 958):
         d.line([P(lx, 0), P(lx, 92)], fill=(70, 60, 52), width=5 * S)
         soft_ellipse(img, lx, 150, 90, 70, (255, 205, 120, 110), blur=40)
         d = ImageDraw.Draw(img)
@@ -225,7 +226,7 @@ def draw_arms(img):
     for side in (-1, 1):
         shoulder = (512 + side * 158, 668)
         elbow = (512 + side * 282, 528)
-        wrist = (512 + side * 216, 356)
+        wrist = (512 + side * 248, 360)
         thick_line(d, [shoulder, elbow, wrist], 74, (38, 92, 88))      # outline pass
         thick_line(d, [shoulder, elbow, wrist], 58, (66, 152, 142))    # enamel
         thick_line(d, [(shoulder[0] - side * 8, shoulder[1] - 6),
@@ -241,7 +242,7 @@ def draw_arms(img):
         d.ellipse(box(hx - 44, hy - 30, hx + 44, hy + 40), fill=(255, 241, 214),
                   outline=(38, 92, 88), width=6 * S)
         for fx in (-26, 0, 26):
-            d.ellipse(box(hx + fx - 13, hy - 44, hx + fx + 13, hy - 12),
+            d.ellipse(box(hx + fx - 13, hy - 52, hx + fx + 13, hy - 16),
                       fill=(255, 241, 214), outline=(38, 92, 88), width=5 * S)
 
 
@@ -263,8 +264,8 @@ def draw_body(img):
                         outline=(38, 92, 88), width=7 * S)
     # shoulder caps
     for side in (-1, 1):
-        cx = 512 + side * 168
-        d.ellipse(box(cx - 52, 616, cx + 52, 720), fill=(240, 178, 92),
+        cx = 512 + side * 172
+        d.ellipse(box(cx - 40, 608, cx + 40, 688), fill=(240, 178, 92),
                   outline=(38, 92, 88), width=6 * S)
     # apron: bib + skirt, cream with gingham trim
     apron = [(408, 612), (616, 612), (652, 700), (668, 884), (356, 884), (372, 700)]
@@ -272,6 +273,9 @@ def draw_body(img):
               (255, 250, 236), (243, 226, 196), bbox=(356, 612, 668, 884))
     d = ImageDraw.Draw(img)
     d.polygon(smooth_poly(apron, 10), outline=(196, 150, 104), width=5 * S)
+    d.polygon(smooth_poly([(452, 606), (572, 606), (512, 668)], 8), fill=(232, 122, 92),
+              outline=(178, 84, 60))
+    d.ellipse(box(498, 602, 526, 630), fill=(198, 96, 70))
     # apron straps over shoulders + neck loop
     thick_line(d, [(430, 618), (452, 566)], 26, (232, 122, 92))
     thick_line(d, [(594, 618), (572, 566)], 26, (232, 122, 92))
@@ -305,10 +309,10 @@ def draw_head(img):
                         outline=(38, 92, 88), width=5 * S)
     # ear knobs
     for side in (-1, 1):
-        cx = 512 + side * 218
-        d.ellipse(box(cx - 40, 468, cx + 40, 548), fill=(240, 178, 92),
+        cx = 512 + side * 216
+        d.ellipse(box(cx - 30, 478, cx + 30, 538), fill=(66, 152, 142),
                   outline=(38, 92, 88), width=6 * S)
-        d.ellipse(box(cx - 17, 491, cx + 17, 525), fill=(198, 96, 70))
+        d.ellipse(box(cx - 13, 495, cx + 13, 521), fill=(240, 178, 92))
     # head shell
     grad_fill(img, lambda dd: dd.rounded_rectangle(box(302, 356, 722, 628), radius=104 * S),
               (255, 248, 230), (238, 214, 178), bbox=(302, 356, 722, 628))
@@ -353,11 +357,11 @@ def draw_head(img):
                fill=(240, 120, 110))
     thick_line(d, arc_pts(512, 534, 52, 44, 15, 165), 9, (255, 240, 205))
     # flour dusted across the face: forehead smear, cheek patch, nose dot
-    overlay(img, lambda dd: flour_blob(dd, 618, 442, 40, alpha=215, seed=3))
-    overlay(img, lambda dd: flour_blob(dd, 388, 470, 30, alpha=190, seed=5))
+    overlay(img, lambda dd: flour_blob(dd, 632, 436, 26, alpha=170, seed=3))
+    overlay(img, lambda dd: flour_blob(dd, 384, 462, 22, alpha=160, seed=5))
     overlay(img, lambda dd: flour_blob(dd, 520, 522, 15, alpha=220, seed=9))
-    overlay(img, lambda dd: flour_blob(dd, 430, 392, 44, alpha=200, seed=13))
-    overlay(img, lambda dd: flour_blob(dd, 668, 560, 34, alpha=170, seed=17))
+    overlay(img, lambda dd: flour_blob(dd, 424, 386, 34, alpha=175, seed=13))
+    overlay(img, lambda dd: flour_blob(dd, 662, 566, 26, alpha=150, seed=17))
 
 
 def draw_loaf(img):
@@ -393,33 +397,31 @@ def draw_loaf(img):
     # scoring slashes with a baked 'ear'
     for (x0, y0, x1, y1) in [(386, 196, 478, 152), (486, 176, 584, 140),
                              (592, 192, 684, 168)]:
-        thick_line(d, [(x0, y0 + 9), ((x0 + x1) / 2, (y0 + y1) / 2 + 12), (x1, y1 + 9)],
-                   17, (150, 84, 38))
-        thick_line(d, [(x0, y0), ((x0 + x1) / 2, (y0 + y1) / 2 + 3), (x1, y1)],
-                   15, (252, 230, 188))
+        thick_line(d, [(x0, y0 + 10), ((x0 + x1) / 2, (y0 + y1) / 2 + 14), (x1, y1 + 10)],
+                   24, (150, 84, 38))
+        thick_line(d, [(x0 + 6, y0), ((x0 + x1) / 2, (y0 + y1) / 2 + 4), (x1 - 6, y1)],
+                   19, (252, 232, 192))
     # flour dusting on top + speckles
-    overlay(img, lambda dd: flour_blob(dd, 470, 140, 74, alpha=165, seed=21))
-    overlay(img, lambda dd: flour_blob(dd, 640, 168, 52, alpha=140, seed=23))
-    overlay(img, lambda dd: flour_blob(dd, 356, 214, 38, alpha=130, seed=27))
+    overlay(img, lambda dd: flour_blob(dd, 462, 136, 54, alpha=120, seed=21))
+    overlay(img, lambda dd: flour_blob(dd, 646, 162, 38, alpha=105, seed=23))
+    overlay(img, lambda dd: flour_blob(dd, 352, 208, 28, alpha=100, seed=27))
     rng = random.Random(42)
     d = ImageDraw.Draw(img)
-    for _ in range(90):
+    for _ in range(42):
         x, y = rng.uniform(320, 770), rng.uniform(130, 320)
         if mask.getpixel((int(x * S), int(y * S))) > 0:
             r = rng.uniform(1.6, 3.6)
             d.ellipse(box(x - r, y - r, x + r, y + r), fill=(255, 244, 220))
-    # a drip of dough about to slide off the right end
-    drip = [(742, 330), (776, 322), (792, 356), (778, 398), (752, 402), (738, 368)]
-    d.polygon(smooth_poly(drip, 10), fill=(226, 158, 88), outline=(140, 80, 38), width=5 * S)
-    d.ellipse(box(754, 342, 772, 372), fill=(248, 198, 132))
+    # floury slide trail on the board where the loaf is escaping to the right
+    overlay(img, lambda dd: flour_blob(dd, 724, 322, 40, alpha=150, seed=29))
 
 
 def draw_flour_air(img):
     # small flour clouds puffing off the loaf + falling dust + sparkles
-    overlay(img, lambda dd: flour_blob(dd, 828, 300, 44, alpha=200, seed=31))
-    overlay(img, lambda dd: flour_blob(dd, 872, 348, 30, alpha=165, seed=33))
-    overlay(img, lambda dd: flour_blob(dd, 212, 262, 36, alpha=180, seed=35))
-    overlay(img, lambda dd: flour_blob(dd, 512, 86, 40, alpha=130, seed=37))
+    overlay(img, lambda dd: flour_blob(dd, 824, 296, 32, alpha=170, seed=31))
+    overlay(img, lambda dd: flour_blob(dd, 866, 342, 22, alpha=140, seed=33))
+    overlay(img, lambda dd: flour_blob(dd, 214, 266, 26, alpha=150, seed=35))
+    overlay(img, lambda dd: flour_blob(dd, 512, 82, 30, alpha=105, seed=37))
     rng = random.Random(7)
     d = ImageDraw.Draw(img)
     for _ in range(46):
