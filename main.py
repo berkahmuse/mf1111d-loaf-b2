@@ -26,22 +26,31 @@ def lerp(a, b, t):
 
 
 def vgrad(size, top, bottom):
-    img = Image.new("RGB", size)
-    d = ImageDraw.Draw(img)
-    h = size[1]
-    for y in range(h):
-        d.line([(0, y), (size[0], y)], fill=lerp(top, bottom, y / max(1, h - 1)))
-    return img
+    strip = Image.new("RGB", (1, 256))
+    for y in range(256):
+        strip.putpixel((0, y), lerp(top, bottom, y / 255))
+    return strip.resize(size)
 
 
 def paste_masked(base, layer, mask):
     base.paste(layer, (0, 0), mask)
 
 
+class _MaskDraw:
+    """Proxy that forces fill=255 so shape lambdas need no fill argument."""
+    def __init__(self, draw):
+        self._draw = draw
+    def __getattr__(self, name):
+        fn = getattr(self._draw, name)
+        def call(*args, **kwargs):
+            kwargs.setdefault("fill", 255)
+            return fn(*args, **kwargs)
+        return call
+
+
 def shape_mask(draw_fn):
     m = Image.new("L", (W, W), 0)
-    d = ImageDraw.Draw(m)
-    draw_fn(d)
+    draw_fn(_MaskDraw(ImageDraw.Draw(m)))
     return m
 
 
@@ -67,11 +76,13 @@ def overlay(base, draw_fn):
 
 
 def soft_ellipse(base, cx, cy, rx, ry, color, blur=18):
-    layer = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+    pad = blur * 2
+    w, h = int((rx + pad) * 2 * S), int((ry + pad) * 2 * S)
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    d.ellipse(box(cx - rx, cy - ry, cx + rx, cy + ry), fill=color)
+    d.ellipse([pad * S, pad * S, w - pad * S, h - pad * S], fill=color)
     layer = layer.filter(ImageFilter.GaussianBlur(blur * S // 2))
-    base.alpha_composite(layer)
+    base.alpha_composite(layer, (int((cx - rx - pad) * S), int((cy - ry - pad) * S)))
 
 
 def smooth_poly(points, samples=14):
@@ -153,8 +164,8 @@ def draw_background(img):
                                      width=2 * S) for y in range(64, 800, 64)])
     # warm arch backdrop behind the robot
     def arch(dd, inset=0, fill=None, outline=None, width=1):
-        dd.rounded_rectangle(box(168 + inset, 210 + inset, 856 - inset, 845),
-                             radius=(344 - inset) * S, fill=fill, outline=outline,
+        dd.rounded_rectangle(box(168 + inset, 268 + inset, 856 - inset, 845),
+                             radius=(300 - inset) * S, fill=fill, outline=outline,
                              width=int(width * S))
         dd.rectangle(box(168 + inset, 500, 856 - inset, 845), fill=fill)
     arch(d, 0, fill=(58, 122, 114))
@@ -172,24 +183,24 @@ def draw_background(img):
         for fx, jw, jh, col in jars:
             jx = x0 + fx * 208
             grad_fill(img, lambda dd, jx=jx, jw=jw, jh=jh:
-                      dd.rounded_rectangle(box(jx, 292 - jh, jx + jw, 292), radius=14 * S),
+                      dd.rounded_rectangle(box(jx, 232 - jh, jx + jw, 232), radius=14 * S),
                       lerp(col, (255, 255, 255), 0.35), col,
-                      bbox=(jx, 292 - jh, jx + jw, 292))
+                      bbox=(jx, 232 - jh, jx + jw, 232))
             d = ImageDraw.Draw(img)
-            d.rounded_rectangle(box(jx - 3, 292 - jh - 14, jx + jw + 3, 292 - jh + 2),
+            d.rounded_rectangle(box(jx - 3, 232 - jh - 14, jx + jw + 3, 232 - jh + 2),
                                 radius=7 * S, fill=(122, 79, 48))
-            d.rounded_rectangle(box(jx + 8, 292 - jh + 16, jx + 18, 292 - 14),
+            d.rounded_rectangle(box(jx + 8, 232 - jh + 16, jx + 18, 232 - 14),
                                 radius=5 * S, fill=(255, 255, 255))
-        d.rounded_rectangle(box(x0 - 8, 292, x1 + 8, 316), radius=8 * S, fill=(150, 98, 58))
-        d.rectangle(box(x0 - 8, 306, x1 + 8, 316), fill=(122, 79, 48))
+        d.rounded_rectangle(box(x0 - 8, 232, x1 + 8, 256), radius=8 * S, fill=(150, 98, 58))
+        d.rectangle(box(x0 - 8, 246, x1 + 8, 256), fill=(122, 79, 48))
         # little plant pot under one end
         px = x0 + 30 if flip > 0 else x1 - 78
-        d.polygon([P(px, 420), P(px + 48, 420), P(px + 40, 466), P(px + 8, 466)],
+        d.polygon([P(px, 336), P(px + 48, 336), P(px + 40, 382), P(px + 8, 382)],
                   fill=(196, 110, 78))
         for ang in (-50, -25, 0, 25, 50):
             ex = px + 24 + 34 * math.sin(math.radians(ang))
-            ey = 420 - 44 * math.cos(math.radians(ang))
-            thick_line(d, [(px + 24, 422), (ex, ey)], 9, (74, 140, 96))
+            ey = 336 - 44 * math.cos(math.radians(ang))
+            thick_line(d, [(px + 24, 338), (ex, ey)], 9, (74, 140, 96))
             d.ellipse(box(ex - 11, ey - 11, ex + 11, ey + 11), fill=(94, 164, 110))
     # counter / floor
     grad_fill(img, lambda dd: dd.rectangle(box(0, 812, 1024, 1024)),
