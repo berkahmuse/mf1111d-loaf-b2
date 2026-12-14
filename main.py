@@ -168,7 +168,7 @@ def draw_background(img):
                              radius=(300 - inset) * S, fill=fill, outline=outline,
                              width=int(width * S))
         dd.rectangle(box(168 + inset, 500, 856 - inset, 845), fill=fill)
-    arch(d, 0, fill=(58, 122, 114))
+    arch(d, 0, fill=(92, 154, 144))
     arch(d, 14, fill=(255, 243, 214))
     # sun glow inside arch
     soft_ellipse(img, 512, 430, 330, 330, (255, 214, 140, 120), blur=60)
@@ -265,7 +265,7 @@ def draw_body(img):
     # shoulder caps
     for side in (-1, 1):
         cx = 512 + side * 172
-        d.ellipse(box(cx - 40, 608, cx + 40, 688), fill=(240, 178, 92),
+        d.ellipse(box(cx - 33, 600, cx + 33, 666), fill=(240, 178, 92),
                   outline=(38, 92, 88), width=6 * S)
     # apron: bib + skirt, cream with gingham trim
     apron = [(408, 612), (616, 612), (652, 700), (668, 884), (356, 884), (372, 700)]
@@ -357,11 +357,11 @@ def draw_head(img):
                fill=(240, 120, 110))
     thick_line(d, arc_pts(512, 534, 52, 44, 15, 165), 9, (255, 240, 205))
     # flour dusted across the face: forehead smear, cheek patch, nose dot
-    overlay(img, lambda dd: flour_blob(dd, 632, 436, 26, alpha=170, seed=3))
-    overlay(img, lambda dd: flour_blob(dd, 384, 462, 22, alpha=160, seed=5))
-    overlay(img, lambda dd: flour_blob(dd, 520, 522, 15, alpha=220, seed=9))
-    overlay(img, lambda dd: flour_blob(dd, 424, 386, 34, alpha=175, seed=13))
-    overlay(img, lambda dd: flour_blob(dd, 662, 566, 26, alpha=150, seed=17))
+    overlay(img, lambda dd: flour_blob(dd, 636, 434, 20, alpha=235, seed=3))
+    overlay(img, lambda dd: flour_blob(dd, 382, 460, 17, alpha=225, seed=5))
+    overlay(img, lambda dd: flour_blob(dd, 518, 520, 12, alpha=240, seed=9))
+    overlay(img, lambda dd: flour_blob(dd, 420, 384, 28, alpha=215, seed=13))
+    overlay(img, lambda dd: flour_blob(dd, 660, 568, 20, alpha=210, seed=17))
 
 
 def draw_loaf(img):
@@ -413,7 +413,7 @@ def draw_loaf(img):
             r = rng.uniform(1.6, 3.6)
             d.ellipse(box(x - r, y - r, x + r, y + r), fill=(255, 244, 220))
     # floury slide trail on the board where the loaf is escaping to the right
-    overlay(img, lambda dd: flour_blob(dd, 724, 322, 40, alpha=150, seed=29))
+    overlay(img, lambda dd: flour_blob(dd, 716, 320, 32, alpha=105, seed=29))
 
 
 def draw_flour_air(img):
